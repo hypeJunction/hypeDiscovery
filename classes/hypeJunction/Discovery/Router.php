@@ -34,7 +34,7 @@ class Router {
 					$entity = get_entity($guid);
 					return $entity->getIconURL($size);
 				});
-				forward($url);
+				_elgg_services()->responseFactory->redirect($url);
 				return;
 
 			default:
@@ -107,7 +107,7 @@ class Router {
 				], $forward_url);
 
 				if ($forward_url) {
-					forward($forward_url);
+					_elgg_services()->responseFactory->redirect($forward_url);
 				}
 
 				if (\elgg_get_plugin_setting('nocrawl', 'hypediscovery')) {
@@ -274,7 +274,7 @@ class Router {
 		});
 
 		if (!$permalink) {
-			forward('', '404');
+			throw new \Elgg\Exceptions\Http\PageNotFoundException();
 		}
 
 		$permalink = \elgg_http_add_url_query_elements($permalink, [
@@ -282,7 +282,7 @@ class Router {
 			'maxheight' => $maxheight,
 		]);
 
-		forward($permalink);
+		_elgg_services()->responseFactory->redirect($permalink);
 	}
 
 	/**

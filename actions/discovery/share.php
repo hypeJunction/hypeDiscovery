@@ -39,8 +39,8 @@ $error = false;
 
 if (!$forward_url || $error) {
 	\elgg_register_error_message(\elgg_echo('discovery:share:error:no_url'));
-	forward(REFERRER);
+	return elgg_redirect_response(REFERRER);
 }
 
-forward($forward_url);
+return elgg_redirect_response($forward_url);
 
