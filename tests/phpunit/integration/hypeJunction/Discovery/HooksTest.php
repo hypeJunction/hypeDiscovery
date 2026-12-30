@@ -18,11 +18,15 @@ class HooksTest extends IntegrationTestCase {
 
 	public function down() {}
 
+	protected function hook(string $name, string $type, $value, array $params = []): \Elgg\Hook {
+		return new \Elgg\Hook(\Elgg\Application::getInstance()->_services, $name, $type, $value, $params);
+	}
+
 	/**
      * @return void
      */
     public function testPublicPagesHookAddsPermalinkAndShareAction(): void {
-		$return = Router::publicPages('public_pages', 'walled_garden', []);
+		$return = Router::publicPages($this->hook('public_pages', 'walled_garden', []));
 		$this->assertIsArray($return);
 		$this->assertContains('permalink/.*', $return);
 		$this->assertContains('action/discovery/share', $return);
@@ -32,7 +36,7 @@ class HooksTest extends IntegrationTestCase {
      * @return void
      */
     public function testOpenGraphImageSizesHookReturnsSizes(): void {
-		$return = Icons::entityOpenGraphImageSizes('entity:open_graph_image:sizes', 'object', [], []);
+		$return = Icons::entityOpenGraphImageSizes($this->hook('entity:open_graph_image:sizes', 'object', [], []));
 		$this->assertIsArray($return);
 		$this->assertArrayHasKey('large', $return);
 		$this->assertArrayHasKey('medium', $return);
@@ -46,12 +50,12 @@ class HooksTest extends IntegrationTestCase {
      */
     public function testGraphExportHookReturnsSiteTags(): void {
 		$site = \elgg_get_site_entity();
-		$return = Discovery::graphExport(
+		$return = Discovery::graphExport($this->hook(
 			'metatags',
 			'discovery',
 			[],
 			['entity' => $site, 'url' => $site->getURL()]
-		);
+		));
 		$this->assertArrayHasKey('og:type', $return);
 		$this->assertEquals('website', $return['og:type']);
 		$this->assertArrayHasKey('og:site_name', $return);
@@ -79,7 +83,7 @@ class HooksTest extends IntegrationTestCase {
      */
     public function testRedirectErrorToPermalinkReturnsOriginalForUnknownUrl(): void {
 		$return = 'http://example.com/original';
-		$result = Router::redirectErrorToPermalink('forward', '404', $return, []);
+		$result = Router::redirectErrorToPermalink($this->hook('forward', '404', $return, []));
 		$this->assertIsString($result);
 	}
 }
