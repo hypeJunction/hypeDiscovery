@@ -23,9 +23,10 @@ if ($entity instanceof ElggEntity) {
 }
 
 if ($permalink) {
-	echo elgg_view_input('text', [
+	echo elgg_view_field([
+		'#type' => 'text',
 		'value' => $permalink,
-		'label' => $label,
+		'#label' => $label,
 	]);
 	
 	if (is_embeddable($entity)) {
@@ -37,9 +38,10 @@ if ($permalink) {
 		]);
 
 		if (!empty($response['html'])) {
-			echo elgg_view_input('text', [
+			echo elgg_view_field([
+				'#type' => 'text',
 				'value' => $response['html'],
-				'label' => elgg_echo('discovery:entity:embed_code'),
+				'#label' => elgg_echo('discovery:entity:embed_code'),
 			]);
 		}
 	}
